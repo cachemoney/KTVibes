@@ -1,0 +1,97 @@
+name: Deploy to pve1 LXC
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# Never cancel a deploy mid-restart; queue the next run instead.
+concurrency:
+  group: deploy-pve1
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Pytest gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Set up uv and Python 3.12
+        uses: astral-sh/setup-uv@v10.3.3
+        with:
+          python-version: "3.12"
+          enable-cache: true
+
+      - name: Install locked dependencies (CPU PyTorch)
+        run: uv sync --locked --no-group cu128 --group cpu
+
+      - name: Run pytest
+        run: uv run --locked --no-group cu128 --group cpu pytest
+
+  deploy:
+    name: Deploy to ktvibes LXC
+    needs: [test]
+    runs-on: [self-hosted]
+    timeout-minutes: 15
+    env:
+      DEPLOY_HOST: ${{ vars.DEPLOY_HOST || '192.168.1.70' }}
+      DEPLOY_USER: ${{ vars.DEPLOY_USER || 'ktvibes' }}
+      DEPLOY_SHA: ${{ github.sha }}
+    steps:
+      - name: Deploy over SSH and verify /api/state
+        env:
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+        run: |
+          set -euo pipefail
+
+          if [[ -z "${DEPLOY_SSH_KEY}" ]]; then
+            echo "DEPLOY_SSH_KEY secret is not set. See docs/deploy-pve1.md." >&2
+            exit 1
+          fi
+
+          key_file=$(mktemp)
+          trap 'rm -f "$key_file"' EXIT
+          chmod 600 "$key_file"
+          printf '%s\n' "$DEPLOY_SSH_KEY" > "$key_file"
+
+          ssh -i "$key_file" \
+            -o BatchMode=yes \
+            -o StrictHostKeyChecking=accept-new \
+            -o ConnectTimeout=10 \
+            "${DEPLOY_USER}@${DEPLOY_HOST}" \
+            bash -s -- "$DEPLOY_SHA" <<'EOF'
+          set -euo pipefail
+          deploy_sha="$1"
+
+          cd /opt/ktvibes/app
+          git fetch --prune origin
+          git checkout --force "$deploy_sha"
+
+          /opt/ktvibes/.local/bin/uv sync --locked --no-group cu128 --group cpu
+
+          sudo -n /usr/bin/systemctl restart ktvibes
+
+          ready=
+          for _ in $(seq 1 30); do
+            if curl -fsS --max-time 3 "http://127.0.0.1:8765/api/state" >/dev/null 2>&1; then
+              ready=1
+              break
+            fi
+            sleep 2
+          done
+
+          if [[ -z "$ready" ]]; then
+            echo "ktvibes did not answer on http://127.0.0.1:8765/api/state within 60s" >&2
+            sudo -n /usr/bin/systemctl status ktvibes --no-pager >&2 || true
+            exit 1
+          fi
+          EOF
+
+          echo "Verifying LAN health endpoint at http://${DEPLOY_HOST}:8765/api/state"
+          curl -fsS --max-time 5 "http://${DEPLOY_HOST}:8765/api/state"
+          echo
