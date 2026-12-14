@@ -178,8 +178,8 @@ for(const b of PANES)b.onclick=()=>{haptic(6);$('sheet').dataset.pane=b.dataset.
 // Classic theme: room time in Settings. Classic is always two-line lyrics.
 function showClassic(){const on=state.theme==='classic';$('room-time').hidden=!on;document.querySelector('[data-action=lyric_mode]').closest('.seg-row').hidden=on;roomLeft();}
 function roomLeft(){if(!state?.room_ends)return;const left=secondsLeft(state),end=new Date(state.room_ends*1000).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});
- if(state.theme==='classic'){const lcd=el('span',String(Math.ceil(left/60)).padStart(3,'0'),'lcd');lcd.dataset.ghost='888';$('room-left').replaceChildren(lcd,el('span','분','u'));$('room-time').classList.toggle('up',!left);$('room-end').textContent=left?`종료 예정\n${end}`:'시간 종료\nTIME\'S UP';return;}
- $('room-left').textContent=left?`${Math.ceil(left/60)}분 left`:'Time is up';$('room-end').textContent=`${end} 종료`;}
+ if(state.theme==='classic'){const lcd=el('span',String(Math.ceil(left/60)).padStart(3,'0'),'lcd');lcd.dataset.ghost='888';$('room-left').replaceChildren(lcd,el('span','MIN','u'));$('room-time').classList.toggle('up',!left);$('room-end').textContent=left?`ENDS ~ ${end}`:'TIME\'S UP';return;}
+ $('room-left').textContent=left?`${Math.ceil(left/60)} min left`:'Time is up';$('room-end').textContent=`Ends ${end}`;}
 setInterval(roomLeft,1000);
 for(const b of document.querySelectorAll('[data-minutes]'))b.onclick=()=>{haptic(6);send({action:'add_time',minutes:+b.dataset.minutes});};
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!document.querySelector('.lyric-sheet'))closeSheet();});
@@ -225,9 +225,9 @@ const statusText=item=>item.status==='ready'?'Ready':prepStatus(item);
 const songCount=n=>n===1?'1 song':`${n} songs`;
 // Past five songs the Default queue folds the rest behind "Show N more".
 const FOLD=5;let queueOpen=false;
-// Classic shows the machine's Korean status beside it.
-const STATUS_KO={queued:'다운로드 대기',downloading:'다운로드 중',separating:'보컬 분리 중',syncing:'가사 찾는 중',ready:'준비 완료',error:'준비 실패'};
-const statusKo=(item,index)=>index===0&&item.status==='ready'?'다음곡':STATUS_KO[item.status]||'';
+// Classic shows the machine's short status beside it.
+const STATUS_SHORT={queued:'Waiting',downloading:'Fetching',separating:'Splitting',syncing:'Syncing',ready:'Ready',error:'Error'};
+const statusKo=(item,index)=>index===0&&item.status==='ready'?'Up next':STATUS_SHORT[item.status]||'';
 function showQueue(before){
  const count=state.upcoming.length,classic=state.theme==='classic';$('queue-count').textContent=$('dock-count').textContent=count;
  // Default hides an empty queue altogether; Classic keeps its 예약곡 board with its empty notice.
@@ -269,7 +269,7 @@ function emptyQueue(){
  icon.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>';
  find.onclick=()=>{if(isClassic())classicUi.setTab('book');$('search-form').scrollIntoView({behavior:REDUCED.matches?'auto':'smooth',block:'center'});$('query').focus({preventScroll:true});};
  const lcd=el('span','00',`lcd classic-only${state.current?'':' dim'}`);lcd.dataset.ghost='88';
- box.append(lcd,icon,el('b','예약곡이 없어요','classic-only'),el('strong',state.current?'Nothing up next':'The queue is empty'),el('small',state.current?'Add a song and it plays when this one ends.':'Add a song and it starts right away.'),find);
+ box.append(lcd,icon,el('b','NOTHING RESERVED','classic-only'),el('strong',state.current?'Nothing up next':'The queue is empty'),el('small',state.current?'Add a song and it plays when this one ends.':'Add a song and it starts right away.'),find);
  return box;
 }
 const GRIP='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg>';
@@ -279,7 +279,7 @@ function queueRow(item,index,justReady){
  // The ring shows while the song prepares, and once more as it turns ready.
  if(item.status!=='ready'&&item.status!=='error'||justReady&&item.status==='ready')thumb.insertAdjacentHTML('beforeend',`<svg class="ring" viewBox="0 0 52 52" style="--c:${RING}" aria-hidden="true"><circle class="track" cx="26" cy="26" r="23"/><circle class="fill" cx="26" cy="26" r="23"/></svg>`);
  if(justReady&&item.status==='ready')haptic(10);
- const info=el('div',undefined,'info'),line=el('p');if(item.number)line.append(el('span',String(item.number),'qnum classic-only'),' ');line.append(el('span',item.artist,'who'),...(justReady&&item.status==='ready'?[el('em','준비 완료','ready-lamp classic-only')]:[]),el('span',' · ','sep classic-only'),el('span',statusKo(item,index),'status-ko classic-only'),el('span',statusText(item),'status'));info.append(el('h3',item.title),line);
+ const info=el('div',undefined,'info'),line=el('p');if(item.number)line.append(el('span',String(item.number),'qnum classic-only'),' ');line.append(el('span',item.artist,'who'),...(justReady&&item.status==='ready'?[el('em','READY','ready-lamp classic-only')]:[]),el('span',' · ','sep classic-only'),el('span',statusKo(item,index),'status-ko classic-only'),el('span',statusText(item),'status'));info.append(el('h3',item.title),line);
  if(item.status!=='ready'&&item.status!=='error'){const bar=el('div',undefined,'prepbar classic-only');bar.append(el('i'));info.append(bar);}
  if(item.error){const retry=el('button','Retry','retry');retry.onclick=()=>send({action:'retry',key:item.key});info.append(el('p',item.error,'error'),retry);}
  const remove=el('button','×','row-button classic-only');  // Default removes from the row menu
@@ -288,8 +288,8 @@ function queueRow(item,index,justReady){
  const grip=el('button',undefined,'row-button grip');grip.innerHTML=GRIP;grip.setAttribute('aria-label',`Move ${item.title}. Arrow keys move it up or down.`);
  grip.onkeydown=e=>{const to=index+({ArrowUp:-1,ArrowDown:1}[e.key]||0);if(to!==index&&to>=0&&to<state.upcoming.length){e.preventDefault();move(index,to);}};
  // Classic: 우선 moves a song to sing next, as on the machine.
- const first=el('button','우선','row-button first classic-only');first.setAttribute('aria-label',`Play ${item.title} next`);first.hidden=index===0;
- first.onclick=()=>{haptic(8);move(index,0);toast(`${item.title} 우선예약`);};
+ const first=el('button','NEXT','row-button first classic-only');first.setAttribute('aria-label',`Play ${item.title} next`);first.hidden=index===0;
+ first.onclick=()=>{haptic(8);move(index,0);toast(`${item.title} plays next`);};
  row.append(el('span',String(index+1),'num'),thumb,info,first,remove,grip);
  dragHandlers(row,grip);
  // Default: a tap on the row opens the song's menu (a long press still lifts it to reorder).
@@ -379,7 +379,7 @@ async function loadRecent(){
   if(shape===recentShape)return;
   recentShape=shape;$('recent').replaceChildren();
   songs.forEach(song=>showResult({...song,channel:song.artist,parsed:{artist:song.artist,title:song.title}},$('recent'),(row,next)=>swipeable(row,song,next)));
-  if(!songs.length)$('recent').append(emptyNote('♪','아직 부른 노래가 없어요','Nothing sung yet.'));
+  if(!songs.length)$('recent').append(emptyNote('♪','Nothing yet','Nothing sung yet.'));
  }catch{}
 }
 // "Added at #N" with Undo, or "Singing now" if it went straight on stage. Undo takes a new song back out; a song that was
@@ -443,12 +443,12 @@ function songSheet(song,queue){
 let library=[],libraryRows=new Map(),homeSort='recent',librarySort='recent';
 const recency=s=>Math.max(s.played||0,s.prepared||0);
 // A–Z groups: a letter for Latin titles (accents folded), one group for Hangul, one for kana and CJK, # for the rest.
-const LETTERS=[...'ABCDEFGHIJKLMNOPQRSTUVWXYZ','가','あ','#'];
+const LETTERS=[...'ABCDEFGHIJKLMNOPQRSTUVWXYZ','Hangul','CJK','#'];
 function letterOf(title){
  const t=title.normalize('NFD').replace(/^[\s\p{P}\p{S}\p{M}]+/u,''),c=t.codePointAt(0)??0,ch=t[0]?.toUpperCase()??'';
  if(/[A-Z]/.test(ch))return ch;
- if(c>=0xAC00&&c<=0xD7A3||c>=0x1100&&c<=0x11FF||c>=0x3130&&c<=0x318F)return '가';
- if(c>=0x3040&&c<=0x30FF||c>=0x3400&&c<=0x9FFF||c>=0xF900&&c<=0xFAFF)return 'あ';
+ if(c>=0xAC00&&c<=0xD7A3||c>=0x1100&&c<=0x11FF||c>=0x3130&&c<=0x318F)return 'Hangul';
+ if(c>=0x3040&&c<=0x30FF||c>=0x3400&&c<=0x9FFF||c>=0xF900&&c<=0xFAFF)return 'CJK';
  return '#';
 }
 const collator=new Intl.Collator(undefined,{sensitivity:'base',numeric:true});
@@ -565,10 +565,10 @@ function showResult(song,list=$('results'),wrap=pick,index=-1){
  b.onclick=()=>{
   // A swipe ends in a click; an open row closes on tap instead of queueing.
   if(b.dataset.dragged){delete b.dataset.dragged;return;}if(b.parentElement?.classList.contains('open')){closeSwipe();return;}
-  add(b,'/api/queue',[el('em','예약됨'),' · added'],`Added ${song.parsed.title}`);
+  add(b,'/api/queue',[el('em','RESERVED'),' · added'],`Added ${song.parsed.title}`);
  };
  const next=el('button',undefined,'play-next');next.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true">${MENU_ICONS.next}</svg>`;next.title='Play next';next.setAttribute('aria-label',`Play ${song.parsed.title} next`);
- next.onclick=()=>add(next,'/api/queue/next',[el('em','우선예약'),' · plays next'],`${song.parsed.title} plays next`);
+ next.onclick=()=>add(next,'/api/queue/next',[el('em','NEXT'),' · plays next'],`${song.parsed.title} plays next`);
  const box=wrap(b,next);if(index>=0)box.style.setProperty('--i',index);  // the key rises in with its row
  list.append(box);
 }
@@ -611,7 +611,7 @@ async function pickLyrics(song){
  let hold;  // counts down a wait LRCLIB asked for
  const {panel,shut}=bottomSheet(()=>clearInterval(hold)),list=el('div',undefined,'lyric-options'),close=el('button','Close');
  close.onclick=shut;
- const head=el('div',undefined,'lyric-sheet-head'),name=el('strong');name.append(el('small','가사 선택 · LYRICS','classic-only'),...isClassic()?['Lyrics · ']:[],el('span',song.title));  // Default: no dot separators
+ const head=el('div',undefined,'lyric-sheet-head'),name=el('strong');name.append(el('small','LYRICS','classic-only'),...isClassic()?['Lyrics · ']:[],el('span',song.title));  // Default: no dot separators
  head.append(name,close);close.setAttribute('aria-label','Close');
  // Search LRCLIB by hand when the automatic lookup found nothing or the wrong song.
  const form=el('form',undefined,'lyric-search'),input=el('input'),go=el('button','Search');
@@ -629,11 +629,11 @@ async function pickLyrics(song){
   const mine=++latest;
   const wait=el('p',query?'Searching…':'Looking up every version…','muted lyric-wait'),bar=el('span',undefined,'pbar busy classic-only');
   for(let i=0;i<40;i++){const cell=el('i');cell.style.animationDelay=`${(i*.045).toFixed(3)}s`;bar.append(cell);}
-  wait.append(el('span',query?'검색 중':'모든 가사 버전을 찾는 중','classic-only'),bar);list.replaceChildren(wait);
+  wait.append(el('span',query?'Searching':'Looking up every version','classic-only'),bar);list.replaceChildren(wait);
   try{
    const options=await api(`/api/songs/${song.id}/lyrics${query?`?q=${encodeURIComponent(query)}`:''}`);
    if(mine!==latest)return;
-   const none=el('p',undefined,'muted lyric-none');none.append(el('b','싱크 가사를 못 찾았어요','classic-only'),query?'Nothing found. Try fewer words, or the title in its original language.':'No synced lyrics found automatically. Try a search above.');
+   const none=el('p',undefined,'muted lyric-none');none.append(el('b','NO SYNCED LYRICS','classic-only'),query?'Nothing found. Try fewer words, or the title in its original language.':'No synced lyrics found automatically. Try a search above.');
    list.replaceChildren(...(options.length?[]:[none]));
    // One row per language (its best version) first; other editions sit behind "Show all". Searches list everything.
    const seen=new Set(),extra=[];
@@ -651,7 +651,7 @@ async function pickLyrics(song){
     };
     if(query||first||o.current)list.append(b);else extra.push(b);
    }
-   if(extra.length){const all=el('button',undefined,'lyric-all');all.append(el('span',`${options.length}개 모두 보기 · `,'classic-only'),`Show all ${options.length} versions`);all.onclick=()=>{all.replaceWith(...extra);};list.append(all);}
+   if(extra.length){const all=el('button',undefined,'lyric-all');all.append(`Show all ${options.length} versions`);all.onclick=()=>{all.replaceWith(...extra);};list.append(all);}
   }catch(error){if(mine!==latest)return;list.replaceChildren(el('p',error.message,'error'));if(error.retryAfter)holdOff(error.retryAfter);}
  }
  show('');
@@ -665,8 +665,8 @@ function songMenu(wrap,song,del){
  closeMenu();closeSwipe();
  const menu=el('div',undefined,'song-menu'),refetch=el('button'),remove=el('button',undefined,'danger'),label=el('div',undefined,'menu-head classic-only');
  if(song.number){const n=el('span',String(song.number),'lcd');n.dataset.ghost='88888';label.append(n);}label.append(song.title);
- refetch.innerHTML='<svg class="classic-only" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 10h16M4 14h10M4 18h7"/></svg>';refetch.append(el('span','가사 고르기','classic-only'),'Lyrics…');
- remove.innerHTML='<svg class="classic-only" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg>';remove.append(el('span','다운로드 삭제','classic-only'),'Delete download');
+ refetch.innerHTML='<svg class="classic-only" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 10h16M4 14h10M4 18h7"/></svg>';refetch.append('Lyrics…');
+ remove.innerHTML='<svg class="classic-only" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg>';remove.append('Delete download');
  menu.setAttribute('role','menu');for(const item of [refetch,remove])item.setAttribute('role','menuitem');
  refetch.onclick=()=>{closeMenu();pickLyrics(song);};
  remove.onclick=()=>{closeMenu();del.click();};
@@ -716,7 +716,7 @@ async function loadPage(){
   results.forEach((s,i)=>{search.seen.add(s.id);if(classic)showResult(s,$('results'),undefined,i);else $('results').append(songRow({...s,artist:s.parsed?.artist,sub:s.channel}));});
   $('more').hidden=results.length===0||search.page>=9;$('results').dataset.state=search.seen.size?'':'none';
   $('results-end').hidden=!$('more').hidden||!search.seen.size;
-  if(!search.seen.size)$('results').append(classic?emptyNote('없음','검색 결과가 없어요','No songs found. Try the title in its original language, or just the artist.'):el('div','No matches','empty2'));
+  if(!search.seen.size)$('results').append(classic?emptyNote('∅','No matches','No songs found. Try the title in its original language, or just the artist.'):el('div','No matches','empty2'));
   if(first)showResults();
   showWelcome();
  }catch(error){

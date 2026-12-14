@@ -4,6 +4,9 @@ Notable changes to KTVibes. To get the latest version, see [Updating](README.md#
 
 ## [Unreleased]
 
+### Changed
+- Every screen speaks English. The Classic theme keeps its noraebang-machine look, but its key labels, the LCD read-outs, toast lines, songbook bands and the TV's score announcement now use their English wording instead of Korean; the pronunciation-guide badges read Aa / Jy / Hg / Ka. Song titles and lyrics are untouched.
+
 ## [0.9.2] - 2026-12-09
 
 ### Changed

@@ -129,15 +129,15 @@
 .tv[data-theme=classic] .tv-controls button{font:700 calc(2.4*var(--u)) 'Space Grotesk',sans-serif}
 .tv[data-theme=classic] .tv-controls button svg{width:calc(2.6*var(--u));height:calc(2.6*var(--u))}
 .tv[data-theme=classic] .tv-controls button::after{font:700 calc(1.6*var(--u)) 'IBM Plex Sans KR',sans-serif;letter-spacing:.06em}
-.tv[data-theme=classic] #tv-play::after{content:'일시정지'}
-.tv[data-theme=classic] #tv-play.paused::after{content:'재생'}
+.tv[data-theme=classic] #tv-play::after{content:'PAUSE'}
+.tv[data-theme=classic] #tv-play.paused::after{content:'PLAY'}
 .tv[data-theme=classic] #tv-skip{background:linear-gradient(#e2424c,#a51d27)}
-.tv[data-theme=classic] #tv-skip::after{content:'다음곡'}
-.tv[data-theme=classic] #tv-guide::after{content:'가이드'}
+.tv[data-theme=classic] #tv-skip::after{content:'NEXT'}
+.tv[data-theme=classic] #tv-guide::after{content:'GUIDE'}
 .tv[data-theme=classic] .tv-controls label{flex-direction:row;gap:calc(1*var(--u));padding:0 calc(1.4*var(--u));font-size:0;letter-spacing:0;text-transform:none}
 .tv[data-theme=classic] .tv-controls label::before{font:700 calc(1.8*var(--u)) 'IBM Plex Sans KR',sans-serif;color:#fff}
-.tv[data-theme=classic] .tv-controls label:has(#tv-music)::before{content:'반주'}
-.tv[data-theme=classic] .tv-controls label:has(#vocal)::before{content:'음성'}
+.tv[data-theme=classic] .tv-controls label:has(#tv-music)::before{content:'MUSIC'}
+.tv[data-theme=classic] .tv-controls label:has(#vocal)::before{content:'VOCALS'}
 /* Volume as a block meter; still a range input, so click and drag set it. */
 .tv[data-theme=classic] .tv-controls input[type=range]{-webkit-appearance:none;appearance:none;width:calc(12*var(--u));height:calc(2.4*var(--u));margin:0;background:linear-gradient(90deg,var(--cyan) calc(var(--v,0)*100%),#ffffff22 0);-webkit-mask:repeating-linear-gradient(90deg,#000 0 calc(.9*var(--u)),transparent calc(.9*var(--u)) calc(1.2*var(--u)));mask:repeating-linear-gradient(90deg,#000 0 calc(.9*var(--u)),transparent calc(.9*var(--u)) calc(1.2*var(--u)))}
 .tv[data-theme=classic] .tv-controls input[type=range]::-webkit-slider-runnable-track{height:calc(2.4*var(--u));background:none;border:0}
@@ -216,9 +216,9 @@
 .tv[data-theme=classic] .open-remote:active{border-radius:calc(.9*var(--u));transform:translateY(calc(.3*var(--u)));box-shadow:inset 0 calc(.25*var(--u)) 0 #fff2}
 .tv[data-theme=classic] .open-remote svg{width:calc(2.6*var(--u));height:calc(2.6*var(--u))}
 .tv[data-theme=classic] .open-remote::after{font:700 calc(1.6*var(--u)) 'IBM Plex Sans KR',sans-serif;letter-spacing:.06em}
-.tv[data-theme=classic] #open-remote::after{content:'리모컨'}
-.tv[data-theme=classic] #fullscreen::after{content:'전체화면'}
-.tv[data-theme=classic] #fullscreen.full::after{content:'창 모드'}
+.tv[data-theme=classic] #open-remote::after{content:'REMOTE'}
+.tv[data-theme=classic] #fullscreen::after{content:'FULLSCREEN'}
+.tv[data-theme=classic] #fullscreen.full::after{content:'WINDOW'}
 .tv[data-theme=classic] #fullscreen{right:calc(var(--edge) + calc(11*var(--u)))}
 .tv[data-theme=classic] .tv-bottom{padding-right:calc(var(--edge) + calc(23*var(--u)))}
 /* Theme picker: two small lamp keys in the corner, well below the 시작 key. */

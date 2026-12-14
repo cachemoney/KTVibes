@@ -87,7 +87,7 @@ function render(next){
    video.hidden=!item.video;$('video-shade').hidden=!item.video;
    if(item.video){video.src=`/media/${item.id}/video.mp4`;video.load();}else{video.removeAttribute('src');video.load();}
    stemGain=item.gain||1;applyGain();seekTo=state.position||0;music.src=`/media/${item.id}/no_vocals`;voice.src=`/media/${item.id}/vocals`;music.load();voice.load();
-   $('song-title').textContent=item.title;$('song-artist').textContent=item.artist;$('next-title').textContent=$('card-title').textContent=item.title;$('next-art').src=thumbnail(item.id,'hqdefault');$('next-artist').textContent=$('card-artist').textContent=item.artist;$('card-number').textContent=item.number??'-----';$('card-credit').textContent=`원곡 ${item.artist}`;$('spec-length').textContent=clock(item.duration);
+   $('song-title').textContent=item.title;$('song-artist').textContent=item.artist;$('next-title').textContent=$('card-title').textContent=item.title;$('next-art').src=thumbnail(item.id,'hqdefault');$('next-artist').textContent=$('card-artist').textContent=item.artist;$('card-number').textContent=item.number??'-----';$('card-credit').textContent=`Originally by ${item.artist}`;$('spec-length').textContent=clock(item.duration);
    showLyrics(item);$('duration').textContent=clock(item.duration);
   }else{lyrics=[];firstLine=-1;video.pause();video.removeAttribute('src');video.load();video.hidden=true;$('video-shade').hidden=true;music.removeAttribute('src');voice.removeAttribute('src');music.load();voice.load();$('elapsed').textContent='0:00';$('duration').textContent='0:00';$('progress').parentElement.style.setProperty('--p',0);}
  }
@@ -216,22 +216,22 @@ function showLyrics(item){
 }
 // Classic theme: the noraebang top strip and the room's clock, which counts down between broadcasts.
 const classic=()=>document.body.dataset.theme==='classic';
-function showClassicBar(s){$('cb-number').textContent=s.current?.number??'';$('cb-title').textContent=s.current?`${s.current.title} - ${s.current.artist}`:s.time_up?'이용해 주셔서 감사합니다':'노래를 선택해 주세요 · Pick a song';$('cb-title').classList.toggle('idle',!s.current);$('cb-reserved').textContent=String(s.upcoming.length).padStart(2,'0');}
-const SPEC_GUIDE={off:'끔',latin:'로마자 Aa',jyutping:'粵拼',hangul:'한글 가',kana:'가나 あ'};
-function showSpecs(s){$('spec-key').textContent=!s.key?'원키':`${s.key>0?'♯':'♭'}${Math.abs(s.key)}`;$('spec-tempo').textContent=`${Math.round((s.speed??1)*100)}%`;$('spec-guide').textContent=SPEC_GUIDE[s.guide]??'—';}
+function showClassicBar(s){$('cb-number').textContent=s.current?.number??'';$('cb-title').textContent=s.current?`${s.current.title} - ${s.current.artist}`:s.time_up?'Thanks for singing':'Pick a song';$('cb-title').classList.toggle('idle',!s.current);$('cb-reserved').textContent=String(s.upcoming.length).padStart(2,'0');}
+const SPEC_GUIDE={off:'Off',latin:'Aa · Romanization',jyutping:'Jyutping',hangul:'Hangul',kana:'Kana'};
+function showSpecs(s){$('spec-key').textContent=!s.key?'Original key':`${s.key>0?'♯':'♭'}${Math.abs(s.key)}`;$('spec-tempo').textContent=`${Math.round((s.speed??1)*100)}%`;$('spec-guide').textContent=SPEC_GUIDE[s.guide]??'—';}
 // Between songs Classic shows the reservation table: the next song (already on stage) first, then the queue.
 const lcdSpan=(text,ghost)=>{const span=el('span',text,'lcd');span.dataset.ghost=ghost;return span;};
 function showBoard(s,queued){
  const row=(item,n)=>{const li=el('li',undefined,n?'':'next'),title=el('span',item.title,'t');title.append(el('span',` · ${item.artist}`,'a'));
-  li.append(el('span',n?String(n+1):'다음','ord'),lcdSpan(item.number?String(item.number):'-----','88888'),title);
-  if(!n){const go=el('span','시작까지','go'),seconds=lcdSpan('','88');seconds.id='board-go';go.append(seconds);li.append(go);}
+  li.append(el('span',n?String(n+1):'NEXT','ord'),lcdSpan(item.number?String(item.number):'-----','88888'),title);
+  if(!n){const go=el('span','starts in','go'),seconds=lcdSpan('','88');seconds.id='board-go';go.append(seconds);li.append(go);}
   return li;};
  const items=s.current?[s.current,...queued.slice(0,4)]:[];
  $('board-rows').replaceChildren(...items.map(row));$('board-count').textContent=String(items.length&&queued.length+1).padStart(2,'0');
 }
 function roomClock(){
  if(!state)return;const left=state.room_ends==null?null:Math.max(0,state.room_ends-(Date.now()/1000+serverSkew));
- $('cb-clock').hidden=left==null;if(left!=null){$('cb-clock').textContent=`⏱${String(Math.ceil(left/60)).padStart(3,'0')}분`;$('cb-clock').classList.toggle('low',left<=300);}
+ $('cb-clock').hidden=left==null;if(left!=null){$('cb-clock').textContent=`⏱${String(Math.ceil(left/60)).padStart(3,'0')} MIN`;$('cb-clock').classList.toggle('low',left<=300);}
  $('time-up').hidden=!(classic()&&left===0&&!state.current);
 }
 setInterval(roomClock,1000);
@@ -243,7 +243,7 @@ loadSongbook();
 function showAttractDial(digits){$('attract-dial').replaceChildren(digits,...(digits.length<5?[el('span','8','blink')]:[]),'!'.repeat(Math.max(0,4-digits.length)));}
 showAttractDial('');
 // Score after each song: random like the machines, mostly flattering, a perfect 100 now and then.
-const SCORE_TIERS=[[100,'퍼펙트!!','완벽 그 자체!','가수 데뷔 하셔도 되겠어요!','Perfect score!'],[95,'앵콜곡!!','듣는 사람들 모두 감동!','남다른 멋진 목소리!','What a voice! Encore!'],[85,'훌륭해요!','분위기 최고!','노래 실력이 대단해요!','Great singing!'],[75,'좋아요!','즐거운 노래였어요!','다음 곡도 기대할게요!','Nice one!'],[60,'힘내요!','연습하면 더 잘할 수 있어요!','다시 한 번 도전!','Keep going!']];
+const SCORE_TIERS=[[100,'PERFECT!!','Perfect pitch!','Ready for the charts!','Perfect score!'],[95,'ENCORE!!','The whole room felt that one!','What a voice!','What a voice! Encore!'],[85,'GREAT!','The room is on fire!','Serious singing skills!','Great singing!'],[75,'NICE!','That was fun!','Next one will be even better!','Nice one!'],[60,'KEEP GOING!','Practice makes perfect!','Give it another go!','Keep going!']];
 function randomScore(){const r=Math.random(),pick=(low,count)=>low+Math.floor(Math.random()*count);return r<.03?100:r<.6?pick(85,15):r<.85?pick(75,10):pick(60,15);}
 // It shows once the singing is over (the outro plays under it) and leaves after the breather that follows the song.
 let scoreTimer=null,scoredKey=null;
@@ -453,12 +453,10 @@ function showQueueChange(s){
   showBadge(up?'↑':'↓',`Moved to #${moved+1}`,queue[moved].title);
  }
 }
-// Classic names each notice the way the machine does.
-const KO_NAMES={Music:'반주',Vocals:'음성',Speed:'템포',Key:'키','Lyric timing':'싱크','Lyric size':'가사 크기',Video:'영상',Lyrics:'가사',Pronunciation:'가이드',Queued:'예약',Removed:'취소','Couldn’t prepare':'오류','Ready to sing':'준비 완료'};
 // Springs in, pulses the icon on each further change while visible, then shrinks away.
 function showBadge(icon,name,value,range){
  const osd=$('guide-badge'),meter=$('osd-meter'),visible=!osd.hidden&&!osd.classList.contains('out');
- $('guide-icon').textContent=icon;$('osd-name').textContent=classic()?KO_NAMES[name]??(name.startsWith('Moved')?'순서':name):name;$('guide-label').textContent=value;
+ $('guide-icon').textContent=icon;$('osd-name').textContent=name;$('guide-label').textContent=value;
  meter.hidden=!range;
  if(range){const [a,b]=range;meter.style.setProperty('--from',Math.min(a,b));meter.style.setProperty('--to',Math.max(a,b));}
  clearTimeout(badgeTimer);osd.classList.remove('out');osd.hidden=false;

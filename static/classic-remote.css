@@ -113,7 +113,7 @@ body[data-theme=classic][data-tab=book] .wrap{color:#1d1b16}
 .book-head small{font:700 11px 'IBM Plex Sans KR',sans-serif;letter-spacing:.14em;opacity:.85}
 body[data-theme=classic][data-tab=book] .searchbar{margin:10px 0 0;background:#fff;color:#1d1b16;border-color:#d9cfb4}
 body[data-theme=classic][data-tab=book] .searchbar input{color:#1d1b16}
-body[data-theme=classic] #results:not(:empty)::before{content:'YouTube 검색 · SEARCH';display:block;margin:12px -16px 0;padding:6px 16px;background:#1b1f5a;color:#fff;font:400 15px 'Black Han Sans',sans-serif;letter-spacing:.06em}
+body[data-theme=classic] #results:not(:empty)::before{content:'YouTube · SEARCH';display:block;margin:12px -16px 0;padding:6px 16px;background:#1b1f5a;color:#fff;font:400 15px 'Black Han Sans',sans-serif;letter-spacing:.06em}
 body[data-theme=classic] #recent-heading{margin:0 -16px;padding:0}
 body[data-theme=classic] #recent-heading h2,.book-sect h3{position:sticky;top:0;z-index:3;display:flex;align-items:center;gap:8px;height:30px;margin:0;padding:0 16px;background:#1b1f5a;color:#fff;font:400 15px 'Black Han Sans',sans-serif;letter-spacing:.06em}
 body[data-theme=classic] #recent-heading small,.book-sect h3 small{font:700 10px 'IBM Plex Sans KR',sans-serif;color:#aab0ff;letter-spacing:.14em}
@@ -151,7 +151,7 @@ body[data-theme=classic][data-tab=book] .song-more{right:30px;color:#8a8270}
 body[data-theme=classic] .play-next{width:auto;height:30px;padding:0 8px;border:0;border-radius:8px;background:linear-gradient(#ffa133,#d9700b);box-shadow:inset 0 1px 0 #fff4,0 3px 0 #6e3502;color:#fff}
 body[data-theme=classic] .play-next:active{transform:translateY(2px);border-radius:8px;box-shadow:inset 0 1px 0 #fff4,0 1px 0 #6e3502}
 body[data-theme=classic] .play-next svg{display:none}
-body[data-theme=classic] .play-next::after{content:'우선';font:700 12px 'IBM Plex Sans KR',sans-serif}
+body[data-theme=classic] .play-next::after{content:'NEXT';font:700 12px 'IBM Plex Sans KR',sans-serif}
 body[data-theme=classic][data-tab=book] #results .play-next{right:40px}
 body[data-theme=classic][data-tab=book] #results .pick .result{padding-right:88px}
 body[data-theme=classic][data-tab=book] #recent .play-next{right:66px}
@@ -190,8 +190,8 @@ body[data-theme=classic] .hero :is(.glow,.eq,#hero-state){display:none}
 body[data-theme=classic] .hero::after{display:none}
 body[data-theme=classic] .hero-top{gap:12px}
 body[data-theme=classic] .hero .art{width:64px;height:64px;border-radius:8px;box-shadow:none}
-body[data-theme=classic] .hero .eyebrow::after{content:'지금 부르는 곡 · NOW';font:700 10px 'IBM Plex Sans KR',sans-serif;color:#8fb4ff;letter-spacing:.14em}
-body[data-theme=classic] .hero.paused .eyebrow::after{content:'일시정지 · PAUSED';color:#ffb86b}
+body[data-theme=classic] .hero .eyebrow::after{content:'NOW SINGING';font:700 10px 'IBM Plex Sans KR',sans-serif;color:#8fb4ff;letter-spacing:.14em}
+body[data-theme=classic] .hero.paused .eyebrow::after{content:'PAUSED';color:#ffb86b}
 body[data-theme=classic] .hero h1{margin-top:2px;font:900 17px/1.25 'Noto Sans KR',sans-serif;color:var(--yellow);text-shadow:none;letter-spacing:0;-webkit-line-clamp:2}
 body[data-theme=classic] .hero p{font:500 13px 'IBM Plex Sans KR',sans-serif;color:#cfd3ff}
 body[data-theme=classic] .hero-time{margin-top:12px;color:var(--lcd-on)}
@@ -200,10 +200,10 @@ body[data-theme=classic] .hero .bar{height:8px;border-radius:0;background:#0a0b2
 body[data-theme=classic] .hero .bar i{border-radius:0;background:linear-gradient(var(--yellow),#ffb800)}
 body[data-theme=classic] .hero .bar i::after{display:none}
 body[data-theme=classic] #hero-play{display:flex;align-items:center;gap:6px;width:auto;height:44px;padding:0 16px;border-radius:12px;background:linear-gradient(#36d47c,#14954a);box-shadow:inset 0 1px 0 #fff4,0 4px 0 #0a5a2b;color:#fff}
-body[data-theme=classic] #hero-play::after{content:'일시정지';font:700 13px 'IBM Plex Sans KR',sans-serif}
-body[data-theme=classic] .hero.paused #hero-play::after{content:'재생'}
+body[data-theme=classic] #hero-play::after{content:'PAUSE';font:700 13px 'IBM Plex Sans KR',sans-serif}
+body[data-theme=classic] .hero.paused #hero-play::after{content:'PLAY'}
 body[data-theme=classic] #skip{display:flex;align-items:center;gap:6px;width:auto;height:44px;padding:0 14px;border:0;border-radius:12px;background:linear-gradient(#ea4651,#b01f2a);box-shadow:inset 0 1px 0 #fff4,0 4px 0 #5e0d14;color:#fff}
-body[data-theme=classic] #skip::after{content:'다음곡';font:700 13px 'IBM Plex Sans KR',sans-serif}
+body[data-theme=classic] #skip::after{content:'NEXT';font:700 13px 'IBM Plex Sans KR',sans-serif}
 body[data-theme=classic] :is(#hero-play,#skip) svg{width:18px;height:18px}
 body[data-theme=classic] #open-controls{display:none}
 /* The list's own header band: 예약곡 · RESERVED, the count and the time it adds up to. */
@@ -239,9 +239,9 @@ body[data-theme=classic] #queue .error{margin-top:2px;font:500 11.5px 'IBM Plex 
 body[data-theme=classic] #queue :is(.row-button.first,.row-button:not(.grip),.retry){width:auto;height:30px;padding:0 9px;border:0;border-radius:9px;background:linear-gradient(#3a3c47,#272830);box-shadow:inset 0 1px 0 #ffffff26,0 2px 0 #0b0b0f;color:#fff;font:700 11px 'IBM Plex Sans KR',sans-serif}
 body[data-theme=classic] #queue :is(.row-button.first,.retry){background:linear-gradient(#ffa133,#d9700b);box-shadow:inset 0 1px 0 #fff4,0 2px 0 #6e3502}
 body[data-theme=classic] #queue .row-button:not(.grip):not(.first){font-size:0}
-body[data-theme=classic] #queue .row-button:not(.grip):not(.first)::after{content:'취소';font:700 11px 'IBM Plex Sans KR',sans-serif}
+body[data-theme=classic] #queue .row-button:not(.grip):not(.first)::after{content:'CANCEL';font:700 11px 'IBM Plex Sans KR',sans-serif}
 body[data-theme=classic] #queue .row .info .retry{margin-top:6px;font-size:0}
-body[data-theme=classic] #queue .retry::after{content:'재시도 RETRY';font:700 11px 'IBM Plex Sans KR',sans-serif}
+body[data-theme=classic] #queue .retry::after{content:'RETRY';font:700 11px 'IBM Plex Sans KR',sans-serif}
 body[data-theme=classic] #queue .grip{width:22px;height:30px;color:#cfd3ff}
 body[data-theme=classic] #queue .grip svg{width:16px;height:16px;fill:currentColor}
 body[data-theme=classic] #queue .row.lifted{border-radius:12px;background:linear-gradient(#34358a,#232466);box-shadow:inset 0 0 0 2px var(--yellow),0 14px 26px #000c,0 4px 0 #05061a;transform:rotate(-1.5deg) scale(1.03)}
@@ -252,8 +252,8 @@ body[data-theme=classic] #queue .empty :is(.empty-icon,strong){display:none}
 body[data-theme=classic] #queue .empty>b{margin-top:6px;font:400 20px 'Black Han Sans',sans-serif;letter-spacing:.04em;color:#fff}
 body[data-theme=classic] #queue .empty small{font:500 12.5px 'IBM Plex Sans KR',sans-serif;color:#8f95d8}
 body[data-theme=classic] #queue .empty-action{display:flex;flex-direction:column;align-items:center;justify-content:center;height:46px;margin-top:12px;padding:0 22px;border-radius:12px;background:linear-gradient(#ea4651,#b01f2a);box-shadow:inset 0 1px 0 #fff4,0 4px 0 #5e0d14;color:#fff;font-size:0}
-body[data-theme=classic] #queue .empty-action::before{content:'노래 찾기';font:700 15px 'IBM Plex Sans KR',sans-serif}
-body[data-theme=classic] #queue .empty-action::after{content:'FIND A SONG';font:500 10px 'IBM Plex Sans KR',sans-serif;letter-spacing:.08em;color:#fffc}
+body[data-theme=classic] #queue .empty-action::before{content:'FIND A SONG';font:700 15px 'IBM Plex Sans KR',sans-serif}
+body[data-theme=classic] #queue .empty-action::after{content:'';font:500 10px 'IBM Plex Sans KR',sans-serif;letter-spacing:.08em;color:#fffc}
 /* ── 설정 as designed (mockup P10): one panel per group, LCD wells, rubber keys, faders ── */
 body:not([data-theme=classic]) :is(.sg,.mixline){display:contents}
 body[data-theme=classic][data-tab=settings] .sheet{gap:16px;padding:0;border:0;background:none}
@@ -317,7 +317,7 @@ body[data-theme=classic] .stepper .mid{display:flex;flex-direction:column;align-
 body[data-theme=classic] .stepper .roll{height:36px;font:28px/36px DSEG7,monospace;letter-spacing:0;color:var(--lcd-on);text-shadow:0 0 .35em #2ab4ffaa}
 body[data-theme=classic] .stepper #key-note{margin-top:4px;padding:0 7px;border-radius:4px;font:700 10px/17px 'IBM Plex Sans KR',sans-serif;color:#8fb4ff;letter-spacing:.04em}
 body[data-theme=classic] .stepper #key-note.orig{background:#7dff9a1f;color:#7dff9a}
-body[data-theme=classic] .stepper #key-note.orig::before{content:'원키 · '}
+body[data-theme=classic] .stepper #key-note.orig::before{content:'ORIGINAL · '}
 body[data-theme=classic] .sheet .slider-label:has(+#speed),body[data-theme=classic] .sheet .slider-label:has(+#lyric-scale){display:flex;align-items:center;justify-content:space-between;margin-top:16px}
 body[data-theme=classic] .sheet .slider-label:has(+#lyric-scale){margin-top:12px;padding-top:10px;border-top:1px solid #2c2d38}
 body[data-theme=classic] :is(#speed-value,#lyric-scale-value){padding:4px 10px;border-radius:8px;background:var(--lcd);box-shadow:inset 0 0 0 2px #000,inset 0 0 0 3px #2b3c8e;font:700 15px 'Share Tech Mono',monospace;color:var(--lcd-on)}
@@ -378,8 +378,8 @@ body[data-theme=classic] #toast-text small{display:block;font:500 11px 'IBM Plex
 body[data-theme=classic] #toast-text .lcd{margin-right:2px;font-size:13px}
 body[data-theme=classic] .toast.err #toast-text .lcd{color:#ff8a8a;text-shadow:0 0 .35em #ff4d4daa}
 body[data-theme=classic] #toast-action{flex:none;align-self:center;display:flex;flex-direction:column;align-items:center;justify-content:center;height:38px;margin-right:9px;padding:0 12px;border-radius:10px;background:linear-gradient(#ffe866,#f2c400);box-shadow:inset 0 1px 0 #fff8,0 3px 0 #7a6100;color:#1b1f5a;font-size:0}
-body[data-theme=classic] #toast-action::before{content:'되돌리기';font:700 13px/1.1 'IBM Plex Sans KR',sans-serif}
-body[data-theme=classic] #toast-action::after{content:'UNDO';font:700 9px 'IBM Plex Sans KR',sans-serif;color:#5a4a00}
+body[data-theme=classic] #toast-action::before{content:'UNDO';font:700 13px/1.1 'IBM Plex Sans KR',sans-serif}
+body[data-theme=classic] #toast-action::after{content:'';font:700 9px 'IBM Plex Sans KR',sans-serif;color:#5a4a00}
 body[data-theme=classic] .toast::after{content:'';position:absolute;left:0;bottom:0;height:3px;width:100%;background:var(--yellow);opacity:.75;transform-origin:left}
 body[data-theme=classic] .toast.err::after{background:#e2424c}
 body[data-theme=classic] .toast.on::after{animation:toast-time var(--toast-ms,2600ms) linear forwards}
@@ -389,22 +389,22 @@ body[data-theme=classic] .connection{display:block;position:relative;min-width:0
 body[data-theme=classic] .connection::before{position:absolute;left:10px;top:11px;background:#7f9cff;box-shadow:0 0 6px #7f9cff;animation:lcd-blink .6s steps(1) infinite}
 body[data-theme=classic] .connection.online{color:#cfd3ff}
 body[data-theme=classic] .connection.online::before{background:#7dff9a;box-shadow:0 0 6px #7dff9a;animation:none}
-body[data-theme=classic] .connection.online:not(.warn)::after{content:' · 연결됨'}
+body[data-theme=classic] .connection.online:not(.warn)::after{content:' · CONNECTED'}
 body[data-theme=classic] .connection.online.warn{color:#ffd59a;box-shadow:inset 0 2px 4px #000a,0 0 0 1px #6e3502}
 body[data-theme=classic] .connection.online.warn::before{background:#ffb86b;box-shadow:0 0 6px #ffb86b;animation:lcd-blink 1s steps(1) infinite}
 body[data-theme=classic] .connection.online.off{color:#ff9a9a;box-shadow:inset 0 2px 4px #000a,0 0 0 1px #5e0d14}
 body[data-theme=classic] .connection.online.off::before{background:#e2424c;box-shadow:0 0 6px #e2424c;animation:none}
 body[data-theme=classic] .connection.lost{color:#8c8ea3;box-shadow:inset 0 2px 4px #000a,0 0 0 1px #3a3b46}
 body[data-theme=classic] .connection.lost::before{background:none;box-shadow:inset 0 0 0 1.5px #8c8ea3;animation:none}
-body[data-theme=classic] .connection.lost::after{content:' · 연결 끊김'}
+body[data-theme=classic] .connection.lost::after{content:' · DISCONNECTED'}
 /* The handset with nothing playing, and offline. */
 body[data-theme=classic] .rk:disabled{filter:saturate(.35)}
 #lcd-status.idle{color:#7f9cff}
 #lcd-status.off{color:#ff8a8a}
 .lcd-window.dead .lcd-song{color:#8fb4ff}
 /* 노래책 states (mockup P13). */
-body[data-theme=classic] #results[data-state=loading]::before{content:'YouTube 검색 · SEARCHING…'}
-body[data-theme=classic] #results[data-state=none]::before{content:'YouTube 검색 · SEARCH · 0'}
+body[data-theme=classic] #results[data-state=loading]::before{content:'YouTube · SEARCHING…'}
+body[data-theme=classic] #results[data-state=none]::before{content:'YouTube · SEARCH · 0'}
 body[data-theme=classic][data-tab=book] #results .skeleton{display:grid;grid-template-columns:84px 1fr;gap:10px;padding:9px 16px;border:0;border-bottom:1px solid #e6dcc0;border-radius:0;background:#fffaf0}
 body[data-theme=classic][data-tab=book] #results .skeleton i{background:linear-gradient(90deg,#efe6cc 25%,#f8f1de 50%,#efe6cc 75%) 0 0/300% 100%}
 body[data-theme=classic][data-tab=book] #results .skeleton>i{width:84px;height:47px;border-radius:6px}
@@ -422,10 +422,10 @@ body[data-theme=classic] #results .result.failed .result-note,body[data-theme=cl
 body[data-theme=classic][data-tab=book] #results .result-icon.failed{background:#fff;color:#b01f2a;box-shadow:inset 0 0 0 2px #e2424c,0 3px 0 #b8ac8c}
 /* More results is a rubber key on the paper; it greys out with three blinking dots while the next page loads. */
 body[data-theme=classic][data-tab=book] #more{position:relative;width:calc(100% + 32px);height:auto;padding:12px 16px 14px;background:#fffaf0;color:#fff;font-size:0}
-body[data-theme=classic][data-tab=book] #more::before{content:'더 보기 · More results';display:flex;align-items:center;justify-content:center;height:42px;border-radius:16px;background:linear-gradient(#3a3c47,#272830);box-shadow:inset 0 1px 0 #ffffff26,0 4px 0 #0b0b0f,0 6px 10px #0004;font:700 13px 'IBM Plex Sans KR',sans-serif}
+body[data-theme=classic][data-tab=book] #more::before{content:'More results';display:flex;align-items:center;justify-content:center;height:42px;border-radius:16px;background:linear-gradient(#3a3c47,#272830);box-shadow:inset 0 1px 0 #ffffff26,0 4px 0 #0b0b0f,0 6px 10px #0004;font:700 13px 'IBM Plex Sans KR',sans-serif}
 body[data-theme=classic][data-tab=book] #more:active::before{transform:translateY(3px);box-shadow:inset 0 1px 0 #ffffff26,0 1px 0 #0b0b0f}
 body[data-theme=classic][data-tab=book] #more:disabled{opacity:1}
-body[data-theme=classic][data-tab=book] #more:disabled::before{content:'불러오는 중 · Loading';padding-right:34px;color:#8c8ea3}
+body[data-theme=classic][data-tab=book] #more:disabled::before{content:'Loading';padding-right:34px;color:#8c8ea3}
 body[data-theme=classic][data-tab=book] #more:disabled::after{content:'';position:absolute;top:calc(50% - 4px);left:calc(50% + 62px);width:6px;height:6px;border-radius:50%;animation:more-dots 1.2s steps(1) infinite}
 @keyframes more-dots{0%{background:var(--yellow);box-shadow:10px 0 #0000,20px 0 #0000}33%{background:var(--yellow);box-shadow:10px 0 var(--yellow),20px 0 #0000}66%{background:var(--yellow);box-shadow:10px 0 var(--yellow),20px 0 var(--yellow)}}
 .results-end{display:flex;align-items:center;gap:10px;margin:0 -16px;padding:12px 16px 14px;background:#fffaf0;color:#8a8270;font:700 11px 'IBM Plex Sans KR',sans-serif;letter-spacing:.14em}
@@ -458,7 +458,7 @@ body[data-theme=classic] .song-menu .danger span{color:#ff8a8a}
 body[data-theme=classic] .song-menu .danger svg{stroke:#ff8a8a}
 /* Swiped left: the paper slides aside to show a red rubber 삭제 key. */
 body[data-theme=classic] .swipe-delete{inset:0 0 0 auto;width:96px;border-radius:0;background:linear-gradient(#ea4651,#b01f2a);font-size:0}
-body[data-theme=classic] .swipe-delete::before{content:'삭제';display:block;font:400 16px/1.1 'Black Han Sans',sans-serif;letter-spacing:.06em}
+body[data-theme=classic] .swipe-delete::before{content:'DELETE';display:block;font:400 16px/1.1 'Black Han Sans',sans-serif;letter-spacing:.06em}
 body[data-theme=classic] .swipe-delete::after{content:'DELETE';display:block;font:700 9px 'IBM Plex Sans KR',sans-serif;letter-spacing:.12em;opacity:.85}
 body[data-theme=classic] .swipe.open .result,body[data-theme=classic] .swipe.dragging .result{box-shadow:4px 0 10px #0004}
 /* The lyrics sheet (mockup P7, P16): the 예약곡 table's blue band, a recessed search field and LCD version cards. */
@@ -481,7 +481,7 @@ body[data-theme=classic] .lyric-option>div{flex-wrap:wrap;align-items:center;row
 body[data-theme=classic] .lyric-option>div>b{color:#fff;font:700 15px 'IBM Plex Sans KR',sans-serif}
 body[data-theme=classic] .lyric-option>div>span:not(.cnt){order:3;flex:0 0 100%;font:500 11.5px 'IBM Plex Sans KR',sans-serif;color:#8f95d8}
 body[data-theme=classic] .lyric-option em{padding:0 7px;border-radius:4px;background:var(--yellow);color:#1b1f5a;font-size:0;line-height:17px}
-body[data-theme=classic] .lyric-option em::after{content:'사용중 IN USE';font:700 10px/17px 'IBM Plex Sans KR',sans-serif;letter-spacing:.06em}
+body[data-theme=classic] .lyric-option em::after{content:'IN USE';font:700 10px/17px 'IBM Plex Sans KR',sans-serif;letter-spacing:.06em}
 body[data-theme=classic] .lyric-option .cnt{margin-left:auto;text-align:right;white-space:nowrap;font:700 10px 'IBM Plex Sans KR',sans-serif;color:#7f9cff;letter-spacing:.08em}
 body[data-theme=classic] .lyric-option .cnt .lcd{margin-right:4px;font-size:14px}
 body[data-theme=classic] .lyric-option .cnt .gap{display:block;margin-top:2px;color:#ffb86b;letter-spacing:.02em}
