@@ -26,6 +26,8 @@ export async function api(path, options){
 export const REDUCED = matchMedia('(prefers-reduced-motion: reduce)');
 export const thumbnail = (id, size='mqdefault') => `https://i.ytimg.com/vi/${id}/${size}.jpg`;
 export const clock = seconds => `${Math.floor((seconds||0)/60)}:${String(Math.floor((seconds||0)%60)).padStart(2,'0')}`;
+// Server disk sizes for the storage gauge: GB with one decimal.
+export const giga = bytes => `${(bytes/1e9).toFixed(1)} GB`;
 // Sliders fire many input events; send at most one every `ms`, always ending on the final value.
 export function throttle(fn, ms=120){let last=0,timer;return value=>{clearTimeout(timer);const wait=last+ms-Date.now();if(wait<=0){last=Date.now();fn(value);}else timer=setTimeout(()=>{last=Date.now();fn(value);},wait);};}
 // Preparation status, as both screens describe it.

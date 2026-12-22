@@ -337,8 +337,9 @@ body:not([data-theme=classic]) .lyric-sheet .handle{display:block;flex:none;widt
    and the dock goes. The column wrappers vanish from layout on phones. Classic keeps its one-column handset. */
 .browse-column,.play-column,.recent-column{display:contents}
 @media(min-width:600px){
- body:not([data-theme=classic]) .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,1fr);grid-template-rows:auto auto auto auto minmax(0,1fr);grid-template-areas:"top top" ". lost" ". mute" "browse play" "recent play";column-gap:28px;max-width:none;padding:0 24px;align-content:start}
+ body:not([data-theme=classic]) .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,1fr);grid-template-rows:auto auto auto auto auto minmax(0,1fr);grid-template-areas:"top top" ". lost" ". mute" ". disk" "browse play" "recent play";column-gap:28px;max-width:none;padding:0 24px;align-content:start}
  body:not([data-theme=classic]) .top{grid-area:top}body:not([data-theme=classic]) #tv-lost{grid-area:lost}body:not([data-theme=classic]) #tv-mute{grid-area:mute}  /* TV news sits over the TV's column */
+ body:not([data-theme=classic]) #disk-low{grid-area:disk}
  body:not([data-theme=classic]) :is(.browse-column,.play-column,.recent-column){display:flex;flex-direction:column;min-width:0}
  body:not([data-theme=classic]) .browse-column{grid-area:browse}
  body:not([data-theme=classic]) .play-column{grid-area:play;align-self:start;position:sticky;top:12px}

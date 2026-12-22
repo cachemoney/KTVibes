@@ -137,6 +137,17 @@ class APITests(unittest.TestCase):
         self.assertEqual(response.status_code, 409)
         self.assertTrue((Path(self.temp.name) / song['id']).is_dir())
 
+    def test_state_reports_the_cache_disk_space(self):
+        from ktvibes.queue import State
+        # Before restore() names the cache there is no disk to measure; clients hide the gauge then.
+        self.assertEqual(State().disk(), (0, 0))
+        body = self.client.get('/api/state').json()
+        self.assertIsInstance(body['disk_free'], int)
+        self.assertIsInstance(body['disk_total'], int)
+        self.assertGreater(body['disk_total'], 0)
+        self.assertGreater(body['disk_free'], 0)
+        self.assertLessEqual(body['disk_free'], body['disk_total'])
+
     def test_ambient_lists_cached_videos(self):
         cache = Path(self.temp.name)
         for video_id in ('bbbbbbbbbbb', 'aaaaaaaaaaa', 'not-an-id'):

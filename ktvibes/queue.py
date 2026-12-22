@@ -4,6 +4,7 @@ import json
 import math
 from pathlib import Path
 import re
+import shutil
 import time
 import uuid
 from . import songbook
@@ -74,14 +75,24 @@ class State:
     def time_up(self):
         return self.room_ends is not None and time.time() >= self.room_ends
 
+    def disk(self):
+        """Free and total bytes on the filesystem holding the songs, for the clients' storage gauge.
+        Zeros until restore() names the cache, so clients hide the gauge rather than guess."""
+        if self.path is None:
+            return 0, 0
+        usage = shutil.disk_usage(self.path.parent)
+        return usage.free, usage.total
+
     def snapshot(self, lyrics=True):
         """Lyrics are large and only the TV draws them, so broadcasts leave them out (see broadcast)."""
+        disk_free, disk_total = self.disk()
         brief = lambda item: item if lyrics or item is None else {k: v for k, v in item.items() if k != "lyrics"}
         return {"current": brief(self.current), "upcoming": [brief(i) for i in self.upcoming], "playing": self.playing,
                 "offset": self.offset, "vocal": self.vocal, "music": self.music, "guide": self.guide, "guides": self.guides(), "lyric_scale": self.lyric_scale, "video_mode": self.video_mode, "lyric_mode": self.lyric_mode, "theme": self.theme, "room_ends": self.room_ends, "time_up": self.time_up(), "speed": self.speed, "key": self.key, "seek_id": self.seek_id, "position": self.position,
                 "transition_until": self.transition_until, "server_time": time.time(),
                 "player_connected": self.player is not None, "player_audio": self.player is not None and self.audio,
-                "revision": self.revision, "build": self.build}
+                "revision": self.revision, "build": self.build,
+                "disk_free": disk_free, "disk_total": disk_total}
 
     def restore(self, path: Path, seed=lambda: {}):
         """Reload the saved queue; songs are prepared again (fast from cache) and the current one resumes."""

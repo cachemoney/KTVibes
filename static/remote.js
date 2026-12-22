@@ -1,5 +1,5 @@
 import {classicRemote,toastParts,emptyNote,secondsLeft} from './classic-remote.js';
-import {$,el,connect,api,clock,throttle,prepLabel,prepStatus,livePosition,syncRanges,REDUCED,thumbnail} from './shared.js';
+import {$,el,connect,api,clock,giga,throttle,prepLabel,prepStatus,livePosition,syncRanges,REDUCED,thumbnail} from './shared.js';
 import {openLyrics,lyricsState} from './remote-lyrics.js';
 const isClassic=()=>document.body.dataset.theme==='classic';
 let state,classicUi,libraryLoaded=false;
@@ -25,6 +25,11 @@ function render(next){
  $('connection').textContent=state.theme==='classic'?(!tv?'Open /tv on a device':state.player_audio?'Device ready':'Tap Enable sound on the device'):tv?'TV connected':'TV offline';
  $('connection').classList.toggle('warn',!state.player_audio);$('connection').classList.toggle('off',!tv);
  $('tv-lost').hidden=tv||!state.current;$('tv-mute').hidden=!tv||state.player_audio;
+ // Storage: the settings sheet's gauge line, and a banner (both themes) once free space runs low.
+ const free=state.disk_free||0,total=state.disk_total||0,ratio=total?free/total:1;
+ $('storage-line').textContent=total?`${giga(free)} free of ${giga(total)} · ${Math.round(ratio*100)}% free`:'—';
+ $('disk-low').hidden=!total||ratio>=.2;$('disk-low').classList.toggle('off',!!total&&ratio<.1);
+ if(total)$('disk-low-note').textContent=`${Math.round(ratio*100)}% free on the server — delete prepared songs to free space`;
  document.body.dataset.theme=state.theme||'default';placeSheet();showNow(!before);showControls(before);showQueue(before);showClassic();classicUi?.render(state);lyricsState(state);
  const ready=state.theme+[state.current,...state.upcoming].filter(i=>i?.status==='ready').map(i=>i.key).join();  // a theme switch loads that theme's lists
  if(ready!==readyKeys){readyKeys=ready;if(isClassic()){loadRecent();classicUi?.loadBook();}else loadLibrary();}
