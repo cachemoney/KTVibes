@@ -1,0 +1,18 @@
+[Unit]
+Description=KTVibes Temporary Cloudflare Tunnel (on-demand guest access)
+After=network-online.target ktvibes.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=ktvibes
+Group=ktvibes
+WorkingDirectory=/opt/ktvibes/app
+EnvironmentFile=/etc/ktvibes/ktvibes.env
+EnvironmentFile=-/etc/ktvibes/tunnel.env
+ExecStart=/opt/ktvibes/.local/bin/uv run --no-group cu128 --group cpu ktvibes tunnel
+ExecStopPost=-/bin/rm -f /var/lib/ktvibes/cache/remote-url
+RuntimeMaxSec=6h
+Restart=no
+KillSignal=SIGTERM
+TimeoutStopSec=15

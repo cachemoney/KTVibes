@@ -81,3 +81,66 @@ gh workflow run deploy-pve1.yml --repo cachemoney/KTVibes
 ```
 
 Both `Pytest gate` and `Deploy to ktvibes LXC` should finish green, with the final step printing the JSON from `http://192.168.1.70:8765/api/state`.
+
+## Temporary Guest Access (Cloudflare Tunnel)
+
+If guests are on an isolated guest Wi-Fi SSID (e.g. `Diversey_Guest`) that cannot reach `192.168.1.70`, run an on-demand Cloudflare Tunnel on the LXC so phones connect over HTTPS without changing router settings or exposing your LAN.
+
+> **Note:** Cloudflare Tunnels use **`cloudflared`** (not `wrangler`, which manages Workers/Pages). Quick Tunnel mode requires **no Cloudflare account, login, or domain**.
+
+### One-time setup on the LXC
+
+After this repo is deployed to `/opt/ktvibes/app`, run as root inside the container (from `pve1`):
+
+```bash
+pct exec <ctid> -- bash /opt/ktvibes/app/deploy/tunnel/install-tunnel.sh
+```
+
+This installs `cloudflared` from Cloudflare's official APT repository, installs `ktvibes-tunnel.service` (intentionally **not** enabled on boot), and configures passwordless `systemctl start/stop/status ktvibes-tunnel` for the `ktvibes` user.
+
+### Starting and stopping a karaoke session
+
+Start the tunnel when guests arrive (auto-stops after 6 hours via `RuntimeMaxSec=6h` so unauthenticated KTVibes is never left exposed):
+
+```bash
+pct exec <ctid> -- systemctl start ktvibes-tunnel
+curl -fsS http://192.168.1.70:8765/api/config
+```
+
+`ktvibes tunnel` writes the active `https://<random>.trycloudflare.com/remote` URL to `/var/lib/ktvibes/cache/remote-url`. The running `ktvibes.service` detects the file within ~1 second and broadcasts the new URL — both the web `/tv` page and the Apple TV `KTVibesTV` app update their QR codes live with **no restart of `ktvibes.service`**.
+
+Inspect logs if needed:
+
+```bash
+pct exec <ctid> -- journalctl -u ktvibes-tunnel -n 40 --no-pager
+```
+
+Stop the tunnel when done (clears `remote-url` and reverts QR codes back to the LAN address):
+
+```bash
+pct exec <ctid> -- systemctl stop ktvibes-tunnel
+```
+
+### Optional Named Tunnel (fixed custom domain)
+
+If you want a stable hostname instead of a random `trycloudflare.com` URL:
+
+1. Create a tunnel in Cloudflare Zero Trust → Networks → Tunnels and add a Public Hostname pointing to `http://127.0.0.1:8765`.
+2. Create `/etc/ktvibes/tunnel.env` (see [`deploy/tunnel/tunnel.env.example`](../deploy/tunnel/tunnel.env.example)):
+
+```bash
+CLOUDFLARED_TUNNEL_TOKEN=<tunnel-token>
+KTVIBES_TUNNEL_URL=https://ktv.example.com
+# Optional if UDP/QUIC is blocked:
+# KTVIBES_TUNNEL_PROTOCOL=http2
+```
+
+3. Lock down permissions and restart `ktvibes-tunnel`:
+
+```bash
+chown root:ktvibes /etc/ktvibes/tunnel.env
+chmod 0640 /etc/ktvibes/tunnel.env
+systemctl restart ktvibes-tunnel
+```
+
+The token is passed to `cloudflared` via the `TUNNEL_TOKEN` environment variable (never on the command line).

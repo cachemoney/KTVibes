@@ -7,10 +7,11 @@ import shutil
 from pathlib import Path
 import socket
 import math
+from urllib.parse import urlparse
 import qrcode
 import qrcode.image.svg
 from fastapi import FastAPI, HTTPException, Query, WebSocket, WebSocketDisconnect
-from fastapi.responses import FileResponse, Response
+from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, field_validator
 from .queue import State
@@ -19,6 +20,8 @@ from . import lyrics, songbook, stems, worker, youtube
 ROOT = Path(__file__).resolve().parent.parent
 CACHE = Path(os.environ.get("KTVIBES_CACHE", ROOT / "cache"))
 PORT = int(os.environ.get("KTVIBES_PORT", 8765))
+REMOTE_URL_FILE = "remote-url"  # in CACHE by default, or overridden via KTVIBES_REMOTE_URL_FILE
+REMOTE_URL_POLL = 1.0  # seconds between checks for runtime remote URL changes
 state = State()
 
 @asynccontextmanager
@@ -27,11 +30,16 @@ async def lifespan(app):
     state.build = build()
     await asyncio.to_thread(songbook.backfill, CACHE, stems.prepared)  # caches from before the songbook
     state.restore(CACHE / "queue.json", seed=lambda: {id: meta["prepared"] for id, meta in prepared_songs().items()})
+    state.remote_url = remote_url()
+    watch_task = asyncio.create_task(watch_remote_url(state))
     task = asyncio.create_task(worker.run(state, CACHE))
     try:
         yield
     finally:
+        watch_task.cancel()
         task.cancel()
+        with suppress(asyncio.CancelledError):
+            await watch_task
         with suppress(asyncio.CancelledError):
             await task
 
@@ -260,9 +268,30 @@ async def media(video_id: str, filename: str):
     types = {".mp4": "video/mp4", ".opus": "audio/ogg", ".flac": "audio/flac", ".wav": "audio/wav"}
     return FileResponse(path, media_type=types[path.suffix])
 
+def normalize_remote_url(raw: str) -> str:
+    url = raw.strip().rstrip("/")
+    parsed = urlparse(url)
+    if parsed.scheme not in ("http", "https") or not parsed.netloc:
+        return ""
+    return url if url.endswith("/remote") else url + "/remote"
+
+def remote_url_file() -> Path:
+    configured = os.environ.get("KTVIBES_REMOTE_URL_FILE", "").strip()
+    return Path(configured) if configured else CACHE / REMOTE_URL_FILE
+
+def read_remote_url_override() -> str:
+    with suppress(OSError):
+        for line in remote_url_file().read_text(encoding="utf-8").splitlines():
+            line = line.strip()
+            if line:
+                return normalize_remote_url(line)
+    return ""
+
 def remote_url():
+    if override := read_remote_url_override():
+        return override
     if os.environ.get("KTVIBES_REMOTE_URL"):
-        url = os.environ["KTVIBES_REMOTE_URL"].rstrip("/")
+        url = os.environ["KTVIBES_REMOTE_URL"].strip().rstrip("/")
         return url if url.endswith("/remote") else url + "/remote"
     try:
         with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as sock:
@@ -272,15 +301,23 @@ def remote_url():
         host = "127.0.0.1"
     return f"http://{host}:{PORT}/remote"
 
+async def watch_remote_url(target_state: State):
+    while True:
+        await asyncio.sleep(REMOTE_URL_POLL)
+        current = remote_url()
+        if current != target_state.remote_url:
+            target_state.remote_url = current
+            await target_state.broadcast(persist=False)
+
 @app.get("/api/config")
 async def config():
-    return {"remote_url": remote_url()}
+    return JSONResponse({"remote_url": remote_url()}, headers={"Cache-Control": "no-store"})
 
 @app.get("/api/qr.svg")
 async def qr():
     out = io.BytesIO()
     qrcode.make(remote_url(), image_factory=qrcode.image.svg.SvgPathImage).save(out)
-    return Response(out.getvalue(), media_type="image/svg+xml")
+    return Response(out.getvalue(), media_type="image/svg+xml", headers={"Cache-Control": "no-store"})
 
 @app.websocket("/ws")
 async def websocket(ws: WebSocket):
@@ -407,6 +444,9 @@ def run():
     import sys
     if sys.argv[1:] == ["update"]:
         return update()
+    if sys.argv[1:2] == ["tunnel"]:
+        from . import tunnel
+        return tunnel.main(sys.argv[2:])
     import uvicorn
     global PORT
     PORT = choose_port()

@@ -449,6 +449,51 @@ class APITests(unittest.TestCase):
             with patch.dict('os.environ', {'KTVIBES_REMOTE_URL': configured}):
                 self.assertEqual(self.main.remote_url(), 'http://pc:8765/remote')
 
+    def test_remote_url_override_file_takes_precedence_and_reverts(self):
+        override = Path(self.temp.name) / 'remote-url'
+        with patch.dict('os.environ', {'KTVIBES_REMOTE_URL': 'http://192.168.1.70:8765', 'KTVIBES_REMOTE_URL_FILE': ''}):
+            config_resp = self.client.get('/api/config')
+            self.assertEqual(config_resp.json(), {'remote_url': 'http://192.168.1.70:8765/remote'})
+            self.assertEqual(config_resp.headers['cache-control'], 'no-store')
+            qr_resp = self.client.get('/api/qr.svg')
+            self.assertEqual(qr_resp.headers['cache-control'], 'no-store')
+
+            # Invalid/empty content is ignored and falls back to env.
+            override.write_text('   \nnot-a-url\n', encoding='utf-8')
+            self.assertEqual(self.main.remote_url(), 'http://192.168.1.70:8765/remote')
+
+            # Valid tunnel URL overrides KTVIBES_REMOTE_URL and appends /remote.
+            override.write_text('https://demo-karaoke.trycloudflare.com/\n', encoding='utf-8')
+            self.assertEqual(self.client.get('/api/config').json(), {'remote_url': 'https://demo-karaoke.trycloudflare.com/remote'})
+
+            # Custom KTVIBES_REMOTE_URL_FILE is honored over CACHE/remote-url.
+            custom = Path(self.temp.name) / 'custom-remote-url'
+            custom.write_text('https://ktv.example.com/remote\n', encoding='utf-8')
+            with patch.dict('os.environ', {'KTVIBES_REMOTE_URL_FILE': str(custom)}):
+                self.assertEqual(self.main.remote_url(), 'https://ktv.example.com/remote')
+
+            # Removing the override reverts back to KTVIBES_REMOTE_URL.
+            override.unlink()
+            self.assertEqual(self.main.remote_url(), 'http://192.168.1.70:8765/remote')
+
+    def test_remote_url_change_broadcasts_to_tv_websocket(self):
+        from fastapi.testclient import TestClient
+        from ktvibes.queue import State
+        override = Path(self.temp.name) / 'remote-url'
+        with patch.object(self.main, 'state', State()), \
+             patch.object(self.main, 'REMOTE_URL_POLL', 0.02), \
+             patch.dict('os.environ', {'KTVIBES_REMOTE_URL': 'http://192.168.1.70:8765', 'KTVIBES_REMOTE_URL_FILE': ''}):
+            with TestClient(self.main.app) as client:
+                with client.websocket_connect('/ws?role=tv') as tv:
+                    initial = tv.receive_json()
+                    self.assertEqual(initial['remote_url'], 'http://192.168.1.70:8765/remote')
+                    override.write_text('https://demo-test.trycloudflare.com\n', encoding='utf-8')
+                    updated = tv.receive_json()
+                    self.assertEqual(updated['remote_url'], 'https://demo-test.trycloudflare.com/remote')
+                    override.unlink()
+                    reverted = tv.receive_json()
+                    self.assertEqual(reverted['remote_url'], 'http://192.168.1.70:8765/remote')
+
     def test_search_marks_prepared_songs(self):
         folder = Path(self.temp.name) / 'aaaaaaaaaaa'
         folder.mkdir()

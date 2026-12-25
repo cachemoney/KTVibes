@@ -119,12 +119,17 @@ This pulls the latest version; the next `ktvibes` installs any new dependencies.
 |---|---|---|
 | `KTVIBES_PORT` | `8765` | Server port. Unset, KTVibes moves to the next free port when another program uses 8765 (not when `KTVIBES_REMOTE_URL` is set, since the QR code shows that address as given) |
 | `KTVIBES_REMOTE_URL` | detected | Address in the QR code. Set it if detection picks the wrong network, e.g. with a VPN: `http://<pc-ip>:8765` (the QR code adds `/remote`) |
+| `KTVIBES_REMOTE_URL_FILE` | `<cache>/remote-url` | Optional file holding a live remote URL override (written/cleared by `ktvibes tunnel`). Takes precedence over `KTVIBES_REMOTE_URL` and updates connected TVs within ~1 s without restarting |
 | `KTVIBES_CACHE` | `./cache` | Where songs are stored, about 30 MB each |
 | `KTVIBES_COOKIES_FROM_BROWSER` | unset | If songs fail with "Sign in to confirm you're not a bot", set this to a browser you're signed in to YouTube with (`chrome`, `firefox`, `edge`, `safari`…), and KTVibes uses its YouTube cookies |
 | `KTVIBES_VIDEO_HEIGHT` | `720` | Highest music video resolution to download, e.g. `1080` (about twice the size) |
 | `KTVIBES_OPEN_BROWSER` | unset | Set to `1` to open the TV page in the default browser when KTVibes starts. The desktop apps do this |
 
 Run a single server process: the queue and the GPU models live in memory.
+
+### Temporary guest access (Cloudflare Tunnel)
+
+If guests are on an isolated guest Wi-Fi network that cannot reach your LAN, run `ktvibes tunnel` (requires `cloudflared`) alongside KTVibes. Quick Tunnel mode needs no Cloudflare account or domain; the QR code updates live while the tunnel runs and reverts when you stop it. See [`docs/deploy-pve1.md`](docs/deploy-pve1.md#temporary-guest-access-cloudflare-tunnel) for LXC systemd setup and optional Named Tunnel configuration.
 
 ## Roadmap
 

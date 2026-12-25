@@ -63,6 +63,7 @@ class State:
         self.undo = None  # the last removal, for the remote's Undo toast
         self.saved_at = 0.0
         self.build = ""  # fingerprint of the web app files; open pages reload when it changes
+        self.remote_url = ""  # active phone remote URL; updated live when a tunnel starts or stops
         self.lyrics_sent = {}  # TV socket -> key of the song whose lyrics it already has
 
     def guides(self):
@@ -91,7 +92,7 @@ class State:
                 "offset": self.offset, "vocal": self.vocal, "music": self.music, "guide": self.guide, "guides": self.guides(), "lyric_scale": self.lyric_scale, "video_mode": self.video_mode, "lyric_mode": self.lyric_mode, "theme": self.theme, "room_ends": self.room_ends, "time_up": self.time_up(), "speed": self.speed, "key": self.key, "seek_id": self.seek_id, "position": self.position,
                 "transition_until": self.transition_until, "server_time": time.time(),
                 "player_connected": self.player is not None, "player_audio": self.player is not None and self.audio,
-                "revision": self.revision, "build": self.build,
+                "revision": self.revision, "build": self.build, "remote_url": self.remote_url,
                 "disk_free": disk_free, "disk_total": disk_total}
 
     def restore(self, path: Path, seed=lambda: {}):
